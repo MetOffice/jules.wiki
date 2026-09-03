@@ -15,26 +15,37 @@ The shared metadata only needs to be changed once in the JULES repository, leadi
 
 The metadata for each JULES namelist has a separate metadata directory and each file is imported into a parent metadata file. This makes metadata files more manageable in size, easier to share between components and the ownership of the metadata more transparent for code management purposes.
 
-The metadata directory structure in each repository is descibed in the following sections. This is a snapshot of the current status at the time this wiki was updated.
+The metadata directory structure in each repository is descibed in the following sections. This is a snapshot of the current status at the time this wiki was updated (including the changes associated with [PR:#155](https://github.com/MetOffice/jules/pull/155)).
 
 ## [JULES](https://github.com/MetOffice/jules/tree/main/rose-meta) repository
 
-This is a list of the namelists that have been migrated to **jules-shared**.
+### **jules-shared**
+This is a list of the shared namelists that have been migrated:
 
+	rose-meta/jules-shared/jules-deposition/HEAD
+	rose-meta/jules-shared/jules-deposition-species/HEAD
+	rose-meta/jules-shared/jules-deposition-species-specific/HEAD
 	rose-meta/jules-shared/jules-hydrology/HEAD (partial)
+	rose-meta/jules-shared/jules-irrig/HEAD
+	rose-meta/jules-shared/jules-model-environment/HEAD
 	rose-meta/jules-shared/jules-nvegparm/HEAD
+	rose-meta/jules-shared/jules-overbank/HEAD
 	rose-meta/jules-shared/jules-pftparm/HEAD
 	rose-meta/jules-shared/jules-radiation/HEAD (partial)
+	rose-meta/jules-shared/jules-red/HEAD
+	rose-meta/jules-shared/jules-rivers/HEAD
+	rose-meta/jules-shared/jules-sea-seaice/HEAD
 	rose-meta/jules-shared/jules-snow/HEAD (partial)
+	rose-meta/jules-shared/jules-soil-biogeochem/HEAD
+	rose-meta/jules-shared/jules-soil-ecosse/HEAD
 	rose-meta/jules-shared/jules-soil/HEAD (partial)
-	rose-meta/jules-shared/jules-surface-types/HEAD (partial)
 	rose-meta/jules-shared/jules-surface/HEAD
+	rose-meta/jules-shared/jules-surface-types/HEAD (partial)
+	rose-meta/jules-shared/jules-temp-fixes/HEAD
 	rose-meta/jules-shared/jules-urban/HEAD
 	rose-meta/jules-shared/jules-vegetation/HEAD (partial)
-	rose-meta/jules-shared/jules-model-environment/HEAD
-	rose-meta/jules-shared/jules-sea-seaice/HEAD
-
-with more directories being added as more namelists migrate. Some are still in a state of partial migration as these are also imported to LFRic apps where they are used in the build to generate the namelist reading routines. These files are imported into parent metadata files, which exist in the JULES repository to keep all JULES related metadata together and reduce the need for changes in other respositories. These parent metadata files are then imported into the parent repositories. The aim is for the majority of the metadata to reside in **jules-shared** with only import statements and required amendments in the parent files. As more metadata is migrated to **jules-shared**, the need for amendments should reduce.
+	rose-meta/jules-shared/jules-water-resources/HEAD
+These files are imported into parent metadata files, which exist in the JULES repository to keep all JULES related metadata together and reduce the need for changes in other respositories. These parent metadata files are then imported into the parent repositories. The aim is for the majority of the metadata to reside in **jules-shared** with only import statements and required amendments in the parent files. As more metadata is migrated to **jules-shared**, the need for amendments should reduce. Some are still in a state of partial migration as these are also imported to LFRic apps where they are used in the build to generate the module for the namelist including the namelist reading routines.
 
 ### **jules-standalone**
 The JULES standalone parent metadata file is:
@@ -43,19 +54,39 @@ The JULES standalone parent metadata file is:
 
 which contains
 
-	# Please see jules:wiki:SharingJULESmetadata
-      	
-    import=jules-shared/jules-hydrology/HEAD
-          =jules-shared/jules-model-environment/HEAD
-          =jules-shared/jules-nvegparm/HEAD
-          =jules-shared/jules-pftparm/HEAD
-          =jules-shared/jules-radiation/HEAD
-          =jules-shared/jules-snow/HEAD
-          =jules-shared/jules-soil/HEAD
-          =jules-shared/jules-surface/HEAD
-          =jules-shared/jules-surface-types/HEAD
-          =jules-shared/jules-urban/HEAD
-          =jules-shared/jules-vegetation/HEAD
+	###############################################################################
+	# This is the "standalone" flavour of the JULES metadata
+	###############################################################################
+	# This should only contain:
+	# * Import statements from jules-shared.
+	# * JULES specific amendments to the imported metadata.
+	# The majority of the metadata should be under rose-meta/jules-shared.
+	#
+	# Please see https://github.com/MetOffice/jules/wiki/Sharing-JULES-metadata
+	###############################################################################
+
+	import=jules-shared/jules-deposition/HEAD
+		  =jules-shared/jules-deposition-species/HEAD
+		  =jules-shared/jules-deposition-species-specific/HEAD
+		  =jules-shared/jules-hydrology/HEAD
+		  =jules-shared/jules-irrig/HEAD
+		  =jules-shared/jules-model-environment/HEAD
+		  =jules-shared/jules-nvegparm/HEAD
+		  =jules-shared/jules-overbank/HEAD
+		  =jules-shared/jules-pftparm/HEAD
+		  =jules-shared/jules-radiation/HEAD
+		  =jules-shared/jules-red/HEAD
+		  =jules-shared/jules-rivers/HEAD
+		  =jules-shared/jules-snow/HEAD
+		  =jules-shared/jules-soil/HEAD
+		  =jules-shared/jules-soil-biogeochem/HEAD
+		  =jules-shared/jules-soil-ecosse/HEAD
+		  =jules-shared/jules-surface/HEAD
+		  =jules-shared/jules-surface-types/HEAD
+		  =jules-shared/jules-temp-fixes/HEAD
+		  =jules-shared/jules-urban/HEAD
+		  =jules-shared/jules-vegetation/HEAD
+		  =jules-shared/jules-water-resources/HEAD
 
 Followed by any standalone amendments including standalone IO namelists.
 
@@ -76,20 +107,30 @@ which contains
 	#
 	# This file is imported by um-atmos in the UM repository.
 	#
-	# Please see jules:wiki:SharingJULESmetadata
+	# Please see https://github.com/MetOffice/jules/wiki/Sharing-JULES-metadata
 	###############################################################################
 	
-	import=jules-shared/jules-hydrology/HEAD
-          =jules-shared/jules-model-environment/HEAD
-          =jules-shared/jules-nvegparm/HEAD
-          =jules-shared/jules-pftparm/HEAD
-          =jules-shared/jules-radiation/HEAD
-          =jules-shared/jules-snow/HEAD
-          =jules-shared/jules-soil/HEAD
-          =jules-shared/jules-surface/HEAD
-          =jules-shared/jules-surface-types/HEAD
-          =jules-shared/jules-urban/HEAD
-          =jules-shared/jules-vegetation/HEAD
+	import=jules-shared/jules-deposition/HEAD
+		  =jules-shared/jules-deposition-species/HEAD
+		  =jules-shared/jules-deposition-species-specific/HEAD
+		  =jules-shared/jules-hydrology/HEAD
+		  =jules-shared/jules-irrig/HEAD
+		  =jules-shared/jules-model-environment/HEAD
+		  =jules-shared/jules-nvegparm/HEAD
+		  =jules-shared/jules-overbank/HEAD
+		  =jules-shared/jules-pftparm/HEAD
+		  =jules-shared/jules-radiation/HEAD
+		  =jules-shared/jules-red/HEAD
+		  =jules-shared/jules-rivers/HEAD
+		  =jules-shared/jules-snow/HEAD
+		  =jules-shared/jules-soil/HEAD
+		  =jules-shared/jules-soil-biogeochem/HEAD
+		  =jules-shared/jules-surface/HEAD
+		  =jules-shared/jules-surface-types/HEAD
+		  =jules-shared/jules-temp-fixes/HEAD
+		  =jules-shared/jules-urban/HEAD
+		  =jules-shared/jules-vegetation/HEAD
+		  =jules-shared/jules-water-resources/HEAD
 
 Followed by any UM specific amendments.
 
@@ -110,19 +151,20 @@ contains
 	#
 	# This file is imported by jules-lsm in the LFRic apps repository.
 	#
-	# Please see jules:wiki:SharingJULESmetadata
+	# Please see https://github.com/MetOffice/jules/wiki/Sharing-JULES-metadata
+	###############################################################################
 	
 	import=jules-shared/jules-hydrology/HEAD
-	      =jules-shared/jules-nvegparm/HEAD
-          =jules-shared/jules-pftparm/HEAD
-          =jules-shared/jules-radiation/HEAD
-          =jules-shared/jules-sea-seaice/HEAD
-          =jules-shared/jules-snow/HEAD
-          =jules-shared/jules-soil/HEAD
-          =jules-shared/jules-surface/HEAD
-          =jules-shared/jules-surface-types/HEAD
-          =jules-shared/jules-urban/HEAD
-          =jules-shared/jules-vegetation/HEAD
+		  =jules-shared/jules-nvegparm/HEAD
+		  =jules-shared/jules-pftparm/HEAD
+		  =jules-shared/jules-radiation/HEAD
+		  =jules-shared/jules-sea-seaice/HEAD
+		  =jules-shared/jules-snow/HEAD
+		  =jules-shared/jules-soil/HEAD
+		  =jules-shared/jules-surface/HEAD
+		  =jules-shared/jules-surface-types/HEAD
+		  =jules-shared/jules-urban/HEAD
+		  =jules-shared/jules-vegetation/HEAD
 
 Followed by any LFRic apps specific amendments.
 
@@ -141,7 +183,7 @@ which contains
 	#
 	# jules-lfric is imported from the JULES repository
 	#
-	# Please see https://code.metoffice.gov.uk/trac/jules/wiki/SharingJULESmetadata
+	# Please see https://github.com/MetOffice/jules/wiki/Sharing-JULES-metadata
 	###############################################################################
 
 	import=jules-lfric/HEAD
@@ -155,11 +197,15 @@ The UM repository contains the UM atmosphere metadata:
 
 which contains
 
-	# Please see jules:wiki:SharingJULESmetadata
+	###############################################################################
+	# UM metadata - Please do not add JULES metadata here
+	#
+	# jules-um is imported from the JULES repository
+	#
+	# Please see https://github.com/MetOffice/jules/wiki/Sharing-JULES-metadata
+	###############################################################################
 
 	import=jules-um/HEAD
-		
-**um-atmos** currently still contains a large amount of JULES metadata.
 
 ## What's in **jules-shared**?
 
@@ -200,12 +246,16 @@ These can happily reside in the **jules-shared** directory as they are ignored b
 	description=Vegetation canopy radiation model
 	!enumeration=true
 	sort-key=Panel-I13
+	trigger=namelist:jules_vegetation=ilayers: 4,5,6;
+		   =namelist:jules_pftparm=knl_io: 6;
 	url=http://jules-lsm.github.io/latest/namelists/jules_vegetation.nml.html#JULES_VEGETATION::can_rad_mod
 	value-titles=1: Single canopy layer,
 	            =4: Multi-layer two stream approach,
 	            =5: Multi-layer with Sunfleck penetration and sunlit and shaded leaves,
 	            =6: Multi-layer with exponential decline in leaf N
-	
+	values=1,4,5,6
+	widget[rose-config-edit]=cylc8_compat.ComboBoxValueWidget
+
 	[namelist:jules_vegetation=l_limit_canhc]
 	compulsory=true
 	description=Logical for capping vegetation canopy areal thermal heat capacity
@@ -219,6 +269,8 @@ These can happily reside in the **jules-shared** directory as they are ignored b
 	description=Logical switch for setting explicit vegetation roughness lengths
 	!kind=default
 	sort-key=Panel-I05
+	trigger=namelist:jules_pftparm=dz0v_dh_io: .false.;
+		   =namelist:jules_pftparm=z0v_io: .true.;
 	type=logical
 	url=http://jules-lsm.github.io/latest/namelists/jules_vegetation.nml.html#JULES_VEGETATION::l_spec_veg_z0
 	
@@ -234,20 +286,12 @@ These are the main metadata files for the JULES parent model. They contain:
 Using the `jules_vegetation` namelist as an example, the parent specific entries for these are:
 
 ### **jules-standalone**
-	
-	[namelist:jules_vegetation=can_rad_mod]
-	trigger=namelist:jules_vegetation=ilayers: 4,5,6;
-    	   =namelist:jules_pftparm=knl_io: 6;
-	values=1,4,5,6
-	widget[rose-config-edit]=cylc8_compat.ComboBoxValueWidget
-	
-	[namelist:jules_vegetation=l_spec_veg_z0]
-	trigger=namelist:jules_pftparm=dz0v_dh_io: .false.;
-    	   =namelist:jules_pftparm=z0v_io: .true.;
+There no amendments for JULES standalone necessary for the `jules_vegetation` example.
 
 ### **jules-lfric**
 	
 	[namelist:jules_vegetation=can_rad_mod]
+	trigger=namelist:jules_pftparm=knl_io: 'six';
 	values='one','four','five','six'
 	
 	[namelist:jules_vegetation=l_spec_veg_z0]
@@ -255,16 +299,30 @@ Using the `jules_vegetation` namelist as an example, the parent specific entries
     	   =namelist:stochastic_physics=rp_lsfc_z0v: .true.;
     	   =namelist:stochastic_physics=rp_lsfc_z0v_max: .true.;
     	   =namelist:stochastic_physics=rp_lsfc_z0v_min: .true.;
+`jules_pftparm=dz0v_dh_io` has not yet been ported to LFric apps and therefore cannot be present in the **jules-lfric** trigger list and `namelist:stochastic_physics` is only available to LFRic apps.
 
-Noting that `[namelist:jules_vegetation=l_limit_canhc]` does not feature in **jules-standalone**, **jules-lfric** or **jules-um** as it can be shared in its entirety. Instructions added to the parent metadata will override what is initially imported. There are extra triggers for `l_spec_veg_z0` as these are specific to LFRic apps.
+### **jules-um**
+	[namelist:jules_vegetation=l_spec_veg_z0]
+	trigger=namelist:jules_pftparm=dz0v_dh_io: .false.;
+           =namelist:jules_pftparm=z0v_io: .true.;
+       	   =namelist:run_stochastic=z0v_rp: .true.;
+       	   =namelist:run_stochastic=z0v_rp_min: .true.;
+       	   =namelist:run_stochastic=z0v_rp_max: .true.;
+`namelist:run_stochastic` is only available to the UM (equivalent to `namelist:stochastic_physics` in LFRic apps).
 
 ### Values
 
-As a result of the _configurator_ tool, there is a fundamental difference between LFRic and JULES metadata, concerning the `values=` field. LFRic introduces a key new data-type: the *enumeration*. Enumerations replace integer 'magic-number' inputs, instead using human-readable text-strings in both the metadata and code. This leads to a difference in the `values=` field and therefore has to reside in the parent metadata file.
+As a result of the _configurator_ tool, there is a fundamental difference between LFRic and JULES metadata, concerning the `values=` field. LFRic introduces a key new data-type: the *enumeration*. Enumerations replace integer 'magic-number' inputs, instead using human-readable text-strings in both the metadata and code. This leads to a difference in the `values=` field and an amendment therefore has to be made in the parent metadata file.
 
 ### Triggers
 
-`trigger=` fields cannot be shared when the item referenced does not exist in the parent model. For example, `namelist:jules_vegetation=ilayers` in LFRic does not exist as a namelist input yet and is thus not in the metadata (it is currently set as a default in the code). The trigger can therefore not be shared and must reside in the [**jules-standalone**](#jules-standalone) metadata. The triggers for `l_spec_veg_z0` cannot be shared as `namelist:stochastic_physics` is an LFRic apps namelist. Unfortunately single triggers cannot be added as an amendment and the whole trigger list needs to be added even if there is only one item that is different. As more options are added to the shared metadata then more triggers can also migrate.
+`trigger=` fields cannot be shared when the item referenced does not exist in the parent model. For example, `namelist:jules_vegetation=ilayers` in LFRic does not exist as a namelist input yet and is thus not in the metadata (it is currently set as a default in the code). The `namelist:jules_vegetation=can_rad_mod` metadata in [**jules-lfric**](#jules-lfric-1) must have its own `trigger=` field which does not feature `namelist:jules_vegetation=ilayers` and also features the enumeration string values. Similarly, the metadata for `namelist:jules_vegetation=l_spec_veg_z0` in [**jules-lfric**](#jules-lfric-1) and [**jules-um**](#jules-um-1) must have their own trigger field as `namelist:stochastic_physics` is an LFRic apps namelist and likewise `namelist:run_stochastic` is a UM namelist. Unfortunately single triggers cannot be added as an amendment and the whole trigger list needs to be replaced even if there is only one item that is different. As more options are added to the shared metadata then more triggers can also migrate.
+
+### Note
+
+- When making amendments to metadata fields (e.g. `trigger` list) in the parent metadata, the whole field is replaced. Rose cannot make additions to the fields.
+- Items that do not feature in **jules-standalone**, **jules-lfric** or **jules-um** are shared in their entirety and do not require amendments.
+- Instructions added to the parent metadata will override what is initially imported. 
 
 ## `sort-keys` convention
 
@@ -292,9 +350,11 @@ However, there are certain Rose utilities, e.g. `rose metadata-check`, that does
 
 # Future plans
 
-This is a pathway to methodically consolidate and migrate metadata until we have one shared source existing in the JULES repository with the aim that no JULES metadata remains in the parent repositories. The JULES science namelists are being moved one namelist at a time from the metadata in the parent repositories ([**um-atmos**](https://github.com/MetOffice/um/blob/main/rose-meta/um-atmos/HEAD/rose-meta.conf) and [**jules-standalone**](https://github.com/MetOffice/jules/blob/main/rose-meta/jules-standalone/HEAD/rose-meta.conf)) to [**jules-shared**](https://github.com/MetOffice/jules/tree/main/rose-meta/jules-shared).
+This is a pathway to methodically consolidate and migrate metadata until we have one shared source existing in the JULES repository with minimal parent amendments. All the JULES metadata, after [PR:#155](https://github.com/MetOffice/jules/pull/155), will reside in the JULES repository with the majority in [**jules-shared**](https://github.com/MetOffice/jules/tree/main/rose-meta/jules-shared). The metadata left to migrate are those that have been partially ported to LFRic apps (indicated in the **jules-shared** [list](#jules-shared)) and `jules_triffid` which requires some consolidation to migrate. These will be dealt with in a series of tickets; one ticket per namelist.
 
-The shared metadata solution will also be rolled out to Rivers-standalone.
+The shared metadata solution will also be rolled out to Rivers-standalone. As parts of the standalone IO is shared between Rivers-standalone and JULES-standalone, the IO will be moved to another metadata subdirectory with one file per namelist in a similar way to **jules-shared** to allow individual namelists to be imported as required.
+
+Magic numbers may be replaced in JULES standalone metadata and module interface to have string quantities, although integers would still be used in the code as in LFRic apps. This would remove more magic numbers from JULES and also mean that trigger fields containing magic numbers would no longer need to be amended in the parent metadata. 
 
 # Implications for users & developers
 
@@ -304,7 +364,7 @@ The only impact that users should see is the relative location of the panels wit
 
 ## Developers
 
-When developers are making metadata changes in a migrated namelist, they will need to consider whether the change should be in **jules-standalone**, **um-atmos** or the appropriate shared metadata file under **jules-shared**. While the project is ongoing please contact @maggiehendry for advice. Where these namelist are imported to **jules-lfric**, **jules-standalone** or **jules-um**, science options that are not being made available to the parent model must explicitly be made unavailable both in the metadata using `l_jules_parent` (LFRic apps for technical reasons has it's own version in **jules-lfric**) and in the code using the appropriate routine:
+When developers are making metadata changes in a migrated namelist, they will need to consider whether the change should be in **jules-standalone**, **jules-um** or the appropriate shared metadata file under **jules-shared**. While the project is ongoing please contact @maggiehendry for advice. Where these namelist are imported to **jules-lfric**, **jules-standalone** or **jules-um**, science options that are not being made available to the parent model must explicitly be made unavailable both in the metadata using `l_jules_parent` (LFRic apps for technical reasons has it's own version in **jules-lfric**) and in the code using the appropriate routine:
 
 	src/control/lfric/check_unavailable_options_mod.F90
 	src/control/standalone/check_unavailable_options_mod.F90
