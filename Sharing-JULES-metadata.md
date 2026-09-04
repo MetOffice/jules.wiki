@@ -9,7 +9,7 @@ The infrastructure now exists to allow the JULES metadata to be largely be ident
 
 The shared metadata only needs to be changed once in the JULES repository, leading to a reduction in admin overheads and undesirable divergence making it more robust. There are also scientific benefits. The science pull through becomes a simpler process and offline equivalent runs can be easily created as the JULES section of the **rose-app.conf** file in whatever parent model can then be directly transferred to a JULES suite. The `l_parent_model` switch via the metadata automatically triggers off any unavailable options and the validator macro via `fail-if`/`warn-if` will suggest other changes to make.
 
-
+Please see the [project tracker](https://github.com/orgs/MetOffice/projects/577).
 
 # Shared metadata structure
 
