@@ -207,7 +207,9 @@ which contains
 
 	import=jules-um/HEAD
 
-## What's in **jules-shared**?
+## What goes where?
+
+### What's in **jules-shared**?
 
 All metadata that can be shared with LFRic can reside in **jules-shared**.
 	
@@ -275,20 +277,20 @@ These can happily reside in the **jules-shared** directory as they are ignored b
 	url=http://jules-lsm.github.io/latest/namelists/jules_vegetation.nml.html#JULES_VEGETATION::l_spec_veg_z0
 	
 
-## What's in **jules-standalone**, **jules-lfric** or **jules-um**?
+### What's in **jules-standalone**, **jules-lfric** or **jules-um**?
 
-These are the main metadata files for the JULES parent model. They contain:
+These are the main metadata files for the JULES parent models. They contain:
 1. Import statements for the shared files.
 1. Everything specific to the parent model related to the JULES repository, for example I/O.
-1. Everything that cannot be shared i.e. required amendments for example [values](#values), some [trigger](#triggers).
+1. Everything that cannot be shared i.e. required amendments for example [values](#values), some [triggers](#triggers).
 1. Everything that has not yet been shared.
 
 Using the `jules_vegetation` namelist as an example, the parent specific entries for these are:
 
-### **jules-standalone**
+#### **jules-standalone**
 There no amendments for JULES standalone necessary for the `jules_vegetation` example.
 
-### **jules-lfric**
+#### **jules-lfric**
 	
 	[namelist:jules_vegetation=can_rad_mod]
 	trigger=namelist:jules_pftparm=knl_io: 'six';
@@ -301,7 +303,7 @@ There no amendments for JULES standalone necessary for the `jules_vegetation` ex
     	   =namelist:stochastic_physics=rp_lsfc_z0v_min: .true.;
 `jules_pftparm=dz0v_dh_io` has not yet been ported to LFric apps and therefore cannot be present in the **jules-lfric** trigger list and `namelist:stochastic_physics` is only available to LFRic apps.
 
-### **jules-um**
+#### **jules-um**
 	[namelist:jules_vegetation=l_spec_veg_z0]
 	trigger=namelist:jules_pftparm=dz0v_dh_io: .false.;
            =namelist:jules_pftparm=z0v_io: .true.;
@@ -348,14 +350,6 @@ and nothing further needs to be done (making sure it's the full path to the **ro
 	
 However, there are certain Rose utilities, e.g. `rose metadata-check`, that does not take a colon separated list, so the former method is more straightforward.
 
-# Future plans
-
-This is a pathway to methodically consolidate and migrate metadata until we have one shared source existing in the JULES repository with minimal parent amendments. All the JULES metadata, after [PR:#155](https://github.com/MetOffice/jules/pull/155), will reside in the JULES repository with the majority in [**jules-shared**](https://github.com/MetOffice/jules/tree/main/rose-meta/jules-shared). The metadata left to migrate are those that have been partially ported to LFRic apps (indicated in the **jules-shared** [list](#jules-shared)) and `jules_triffid` which requires some consolidation to migrate. These will be dealt with in a series of tickets; one ticket per namelist.
-
-The shared metadata solution will also be rolled out to Rivers-standalone. As parts of the standalone IO is shared between Rivers-standalone and JULES-standalone, the IO will be moved to another metadata subdirectory with one file per namelist in a similar way to **jules-shared** to allow individual namelists to be imported as required.
-
-Magic numbers may be replaced in JULES standalone metadata and module interface to have string quantities, although integers would still be used in the code as in LFRic apps. This would remove more magic numbers from JULES and also mean that trigger fields containing magic numbers would no longer need to be amended in the parent metadata. 
-
 # Implications for users & developers
 
 ## Users
@@ -371,10 +365,18 @@ When developers are making metadata changes in a migrated namelist, they will ne
 	src/control/um/check_unavailable_options_mod.F90
 Science options should not appear to be available when they are not. Conversely, when making science options available, these need to be removed.
 
-Changes to **jules-shared** will require Rose stem testing of any model that imports them.
+Changes to **jules-shared** files will require Rose stem testing of any model that imports them.
 
 When using Rose utilities on the command line, the `ROSE_META_PATH` environment variable will need to be set as described in [Making changes to **jules-shared**](#making-changes-to-jules-shared).
 
 ### Required LFRic app changes
 
 The configurator tool uses the metadata to create routines to read the namelists into LFRic apps. JULES namelist items must be plumbed from the LFRic apps JULES interface to the modules used in the JULES respository in [interfaces/jules_interface/source/support/jules_physics_init_mod.f90](https://github.com/MetOffice/lfric_apps/blob/main/interfaces/jules_interface/source/support/jules_physics_init_mod.f90) or in its subroutines [<jules_namelist>_init_mod.f90](https://github.com/MetOffice/lfric_apps/tree/main/interfaces/jules_interface/source/support) (`jules_physics_init` is in the process of being modularised).
+
+# Future plans
+
+This is a pathway to methodically consolidate and migrate metadata until we have one shared source existing in the JULES repository with minimal parent amendments. All the JULES metadata, after [PR:#155](https://github.com/MetOffice/jules/pull/155), will reside in the JULES repository with the majority in [**jules-shared**](https://github.com/MetOffice/jules/tree/main/rose-meta/jules-shared). The metadata left to migrate are those that have been partially ported to LFRic apps (indicated in the **jules-shared** [list](#jules-shared)) and `jules_triffid` which requires some consolidation to migrate. These will be dealt with in a series of tickets; one ticket per namelist.
+
+The shared metadata solution will also be rolled out to Rivers-standalone. As parts of the standalone IO is shared between Rivers-standalone and JULES-standalone, the IO will be moved to another metadata subdirectory with one file per namelist in a similar way to **jules-shared** to allow individual namelists to be imported as required.
+
+Magic numbers may be replaced in JULES standalone metadata and module interface to have string quantities, although integers would still be used in the code as in LFRic apps. This would remove more magic numbers from JULES and also mean that trigger fields containing magic numbers would no longer need to be amended in the parent metadata.
