@@ -82,7 +82,7 @@ Where the allowed values for `pft_name_io` are based on defined varieties in [`j
 
 After the upgrade macro is run to convert `jules_pftparm` to a duplicate namelist, each namelist appears as a separate panel in the Rose GUI.
 
-<Insert screenshot here to show GUI panel once I figure out how to add a images directory...>
+<img width="900" alt="image" src="https://github.com/user-attachments/assets/248c0b33-9ed2-40b7-9ff8-bf01040c0f89" />
 
 Subsequent upgrade macros to add new items, or change the values of existing items, become far simpler and use the instance key `pft_name_io` to specify what value an item should be added with or changed to for each surface type. The following is an example of an upgrade macro that changes the values of the existing item `a_wl_io` as an illustration:
 
