@@ -340,6 +340,8 @@ This makes it easier to add new items that are triggered by existing switches wi
 
 # Making changes to **jules-shared**
 
+Please also see the metadata sections in the [Simulation Systems - Developing Your Change](https://metoffice.github.io/simulation-systems/Development/inputs.html) documentation.
+
 As **jules-shared** is imported to both LFRic apps & UM, developments to **jules-shared** need to be picked up from a JULES local clone or branch. Regardless of repository (lfric_apps, um or jules) as the import path is relative to **rose-meta**, the path needs to be explicitly set to run Rose utilities, which require metadata e.g. `rose edit`, `rose app-upgrade`, `rose macro`, on the command line unless using a script which sets the path from **dependencies.yaml**. The most straightforward way for the Rose utilities to pick up **jules-shared** developments is to export the `ROSE_META_PATH` environment variable i.e.
 	
 	export ROSE_META_PATH=/absolute/path/to/JULES/local/clone/rose-meta
@@ -350,6 +352,32 @@ and nothing further needs to be done (making sure it's the full path to the **ro
 	
 However, there are certain Rose utilities, e.g. `rose metadata-check`, that does not take a colon separated list, so the former method is more straightforward.
 
+## Checking metadata changes
+
+It is useful to check metadata changes on the command line before running the Rose stem tests. If you see the following, it may mean that you are not pointing to the correct combination of sources or the wrong directory:
+```
+/home/users/username/um_fork/um/rose-meta/um-atmos/HEAD: not a configuration metadata directory.
+```
+
+### jules-standalone
+In a local clone of the [MetOffice/jules](https://github.com/MetOffice/jules) root directory
+```
+export ROSE_META_PATH=rose-meta
+rose metadata-check -C rose-meta/jules-standalone/HEAD/
+```
+### jules-lfric
+In the root directory of an [MetOffice/lfric_apps](https://github.com/MetOffice/lfric_apps) local clone ensuring the active branches are correct.
+```
+export ROSE_META_PATH=rose-meta:/absolute/path/to/JULES/local/clone/rose-meta
+rose metadata-check -C applications/jules/rose-meta/lfric-jules/HEAD/
+rose metadata-check -C applications/lfric_atm/rose-meta/lfric-lfric_atm/HEAD/
+```
+### jules-um
+In the root directory of a [MetOffice/um](https://github.com/MetOffice/um) local clone ensuring the active branches are correct.
+```
+export ROSE_META_PATH=rose-meta:/absolute/path/to/JULES/local/clone/rose-meta
+rose metadata-check -C rose-meta/um-atmos/HEAD/
+```
 # Implications for users & developers
 
 ## Users
@@ -358,20 +386,35 @@ The only impact that users should see is the relative location of the panels wit
 
 ## Developers
 
-When developers are making metadata changes in a migrated namelist, they will need to consider whether the change should be in **jules-standalone**, **jules-um** or the appropriate shared metadata file under **jules-shared**. While the project is ongoing please contact @maggiehendry for advice. Where these namelist are imported to **jules-lfric**, **jules-standalone** or **jules-um**, science options that are not being made available to the parent model must explicitly be made unavailable both in the metadata using `l_jules_parent` (LFRic apps for technical reasons has it's own version in **jules-lfric**) and in the code using the appropriate routine:
+When developers are making metadata changes in a migrated namelist, they will need to consider whether the change should be in **jules-standalone**, **jules-um** or the appropriate shared metadata file under **jules-shared**. While the project is ongoing please contact @maggiehendry for advice. Where these namelist are imported to the parent metadata (**jules-lfric**, **jules-standalone** or **jules-um**), science options that are not being made available to the parent model must explicitly be made unavailable both in the metadata using `l_jules_parent` (LFRic apps for technical reasons has it's own version in **jules-lfric**) and in the code using the appropriate routine:
 
 	src/control/lfric/check_unavailable_options_mod.F90
 	src/control/standalone/check_unavailable_options_mod.F90
 	src/control/um/check_unavailable_options_mod.F90
 Science options should not appear to be available when they are not. Conversely, when making science options available, these need to be removed.
 
-Changes to **jules-shared** files will require Rose stem testing of any model that imports them.
-
 When using Rose utilities on the command line, the `ROSE_META_PATH` environment variable will need to be set as described in [Making changes to **jules-shared**](#making-changes-to-jules-shared).
 
 ### Required LFRic app changes
 
 The configurator tool uses the metadata to create routines to read the namelists into LFRic apps. JULES namelist items must be plumbed from the LFRic apps JULES interface to the modules used in the JULES respository in [interfaces/jules_interface/source/support/jules_physics_init_mod.f90](https://github.com/MetOffice/lfric_apps/blob/main/interfaces/jules_interface/source/support/jules_physics_init_mod.f90) or in its subroutines [<jules_namelist>_init_mod.f90](https://github.com/MetOffice/lfric_apps/tree/main/interfaces/jules_interface/source/support) (`jules_physics_init` is in the process of being modularised).
+
+### Testing
+
+Even though the metadata is contained in the JULES repository, changes to **jules-shared** or parent metadata files will require Rose stem testing of any model that imports them just as any changes to shared code requires the Rose stem of the parent model to be run. Upgrade macros are not imported to the parent repositories so individual upgrade macros are still required.
+
+* Changes to **jules-standalone** including changes to imported files.
+	* See import statement at the top of **rose-meta/jules-standalone/HEAD/rose-meta.conf** for list of imported **jules-shared** metadata.
+	* JULES upgrade macro if required is **[jules/rose-meta/jules-standalone/versions.py](https://github.com/MetOffice/jules/blob/main/rose-meta/jules-standalone/versions.py)**.
+	* Follow instructions [Testing JULES](https://metoffice.github.io/simulation-systems/Development/TestSuites/jules.html) for testing in a local clone of [MetOffice/jules](https://github.com/MetOffice/jules).
+* Changes to **jules-lfric** including changes to imported files.
+	* See import statement at the top of **rose-meta/jules-lfric/HEAD/rose-meta.conf** for list of imported **jules-shared** metadata.
+	* LFRic apps upgrade macro if required is **[lfric_apps/interfaces/jules_interface/rose-meta/jules-lsm/versions.py](https://github.com/MetOffice/lfric_apps/blob/main/interfaces/jules_interface/rose-meta/jules-lsm/versions.py)**.
+	* Follow instructions [Testing LFRic Apps](https://metoffice.github.io/simulation-systems/Development/TestSuites/lfric_apps.html) for testing in a local clone of [MetOffice/lfric_apps](https://github.com/MetOffice/lfric_apps).
+* Changes to **jules-um** including changes to imported files.
+	* See import statement at the top of **rose-meta/jules-um/HEAD/rose-meta.conf** for list of imported **jules-shared** metadata.
+	* UM upgrade macro if required is **[um/rose-meta/um-atmos/versions.py](https://github.com/MetOffice/um/blob/main/rose-meta/um-atmos/versions.py)**.
+	* Follow instructions [Testing the UM](https://metoffice.github.io/simulation-systems/Development/TestSuites/um.html) for testing in a local clone of [MetOffice/um](https://github.com/MetOffice/um).
 
 # Future plans
 
