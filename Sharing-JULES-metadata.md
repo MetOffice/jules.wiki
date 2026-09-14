@@ -401,7 +401,7 @@ The configurator tool uses the metadata to create routines to read the namelists
 
 ### Testing
 
-Even though the metadata is contained in the JULES repository, changes to **jules-shared** or parent metadata files will require Rose stem testing of any model that imports them just as any changes to shared code requires the Rose stem of the parent model to be run. Upgrade macros are not imported to the parent repositories so individual upgrade macros are still required.
+Even though the metadata is contained in the JULES repository, changes to **jules-shared** or parent metadata files will require Rose stem testing of any model that imports them just as any changes to shared code requires the Rose stem of the parent model to be run. Upgrade macros are not imported to the parent repositories so individual upgrade macros are still required. Add your JULES branch to the **dependencies.yaml** in the root directory of the local clone where the Rose stem is run from (see [Multi-Repository Testing](https://metoffice.github.io/simulation-systems/Development/TestSuites/multi-repo_testing.html)).
 
 * Changes to **jules-standalone** including changes to imported files.
 	* See import statement at the top of **rose-meta/jules-standalone/HEAD/rose-meta.conf** for list of imported **jules-shared** metadata.
